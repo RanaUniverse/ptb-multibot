@@ -1,0 +1,119 @@
+"""
+admin.py
+
+How admin will access different bots setup
+
+Owner-only commands to control the bots: list, start, stop, clone.
+
+They only talk to BotManager, so they work in any project.
+Add them to a bot with one line: register_admin(app).
+"""
+
+import html
+from typing import cast
+
+from telegram import Update
+from telegram.ext import CommandHandler, ContextTypes, filters
+
+from .manager import BotManager
+from .types import BotApplication
+
+ADMIN_HELP = (
+    "<b>Admin commands</b>\n\n"
+    "/bot_list - all bots, 🟢 running 🔴 stopped\n"
+    "/bot_start &lt;name&gt; - start a saved bot\n"
+    "/bot_stop &lt;name&gt; - stop a running bot until restart or /bot_start\n"
+    "/bot_clone &lt;name&gt; &lt;token&gt; - add a new bot and save it\n"
+    "/admin - this list"
+)
+
+
+def get_manager(context: ContextTypes.DEFAULT_TYPE) -> BotManager:
+    return cast(BotManager, context.bot_data["manager"])
+
+
+async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    if message:
+        await message.reply_text(ADMIN_HELP)
+
+
+async def listbots(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    if not message:
+        return
+    lines = get_manager(context).status_lines()
+    await message.reply_text("\n".join(lines) or "No bots")
+
+
+async def startbot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    if not message:
+        return
+    if not context.args:
+        await message.reply_text("Usage: /bot_start name")
+        return
+
+    manager = get_manager(context)
+    name = context.args[0].lower()
+    token = manager.all_tokens().get(name)
+    if not token:
+        await message.reply_text(f"Unknown name: {html.escape(name)}")
+        return
+    await message.reply_text(await manager.try_start(name, token))
+
+
+async def stopbot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    if not message:
+        return
+    if not context.args:
+        await message.reply_text("Usage: /bot_stop name")
+        return
+
+    manager = get_manager(context)
+    name = context.args[0].lower()
+    if name not in manager.running:
+        await message.reply_text(f"Not running: {html.escape(name)}")
+        return
+
+    # reply first: this handler may be running inside the bot being stopped
+    await message.reply_text(f"Stopping {html.escape(name)} ...")
+    await manager.stop_bot(name, "stopped by owner command")
+
+
+async def clone_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    chat = update.effective_chat
+    if not message or not chat:
+        return
+    args = context.args or []
+    if len(args) != 2:
+        await message.reply_text(html.escape("Usage: /bot_clone <name> <token>"))
+        return
+
+    name, token = args[0].lower(), args[1]
+
+    # keep the token out of the chat history
+    try:
+        # await message.delete()
+        await message.reply_text("You Can Now Delete This message to hide your Token")
+    except Exception:
+        pass
+
+    result = await get_manager(context).clone(name, token)
+    await context.bot.send_message(chat_id=chat.id, text=result)
+
+
+def register_admin(app: BotApplication) -> None:
+    """
+    Add the owner-only admin commands to one bot.
+    """
+    manager = cast(BotManager, app.bot_data["manager"])
+    owner = filters.User(manager.cfg.owner_id)
+
+    app.add_handler(CommandHandler("admin", admin_help, filters=owner))
+    app.add_handler(CommandHandler("bot_list", listbots, filters=owner))
+    app.add_handler(CommandHandler("bot_start", startbot, filters=owner))
+    app.add_handler(CommandHandler("bot_stop", stopbot, filters=owner))
+    app.add_handler(CommandHandler("bot_clone", clone_bot, filters=owner))
