@@ -83,6 +83,15 @@ asyncio.run(run_all())
 ### Only main.py setup
 ```python
 
+
+import asyncio
+from pathlib import Path
+import signal
+
+from ptb_multibot import BotApplication, BotManager, CoreSettings, register_admin
+
+
+
 def register_all(app: BotApplication) -> None:
     # add your own handlers here, then the admin commands
     # app.add_handler(...)
@@ -137,6 +146,10 @@ async def run_all() -> None:
 
 def main() -> None:
     asyncio.run(run_all())
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 

@@ -3,7 +3,7 @@ name = "ptb-multibot"
 version = "0.1.0"
 description = "Run many Telegram bots from one Python process"
 readme = "README.md"
-requires-python = ">=3.13.18"
+requires-python = ">=3.11"
 authors = [{ name = "Rana Universe", email = "RanaUniverse321@gmail.com" }]
 dependencies = [
   "python-telegram-bot>=22,<23",
