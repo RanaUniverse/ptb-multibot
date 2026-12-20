@@ -8,6 +8,11 @@ from chat with owner-only admin commands.
 
 Requires Python 3.12+ and `python-telegram-bot`. Nothing else.
 
+
+## Important Notes:
+`data/extra_tokens.json` -> Make sure to add this in gitignore as here it will try to keep the tokens in json format.
+
+
 ## Plug it into a project
 
 1. Copy this `multibot/` folder into your project (for example `app/multibot/`).
