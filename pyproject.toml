@@ -5,27 +5,46 @@ description = "Run many Telegram bots from one Python process"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Rana Universe", email = "RanaUniverse321@gmail.com" }]
+keywords = [
+  "Rana Universe",
+  "bot",
+  "ptb",
+  "multibot",
+  "ptb-multibot",
+  "ptb_multibot",
+  "telegram",
+  "telegram-bot",
+  "python-telegram-bot",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Framework :: AsyncIO",
+  "Typing :: Typed",
+]
 dependencies = [
   "python-telegram-bot>=22,<23",
 ]
 
 [project.urls]
+Homepage = "https://github.com/RanaUniverse/ptb-multibot"
 Repository = "https://github.com/RanaUniverse/ptb-multibot"
 Issues = "https://github.com/RanaUniverse/ptb-multibot/issues"
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2.0",
+  "pytest-asyncio>=1.5.0",
+  "ruff>=0.17.8",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]
 build-backend = "uv_build"
 
-[dependency-groups]
-dev = [
-    "pytest>=9.2.0",
-    "pytest-asyncio>=1.5.0",
-    "ruff>=0.17.8",
-]
-
-
 [tool.pytest.ini_options]
+testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-testpaths = ["tests"]

@@ -20,7 +20,7 @@ from .models import BotOptions, CoreSettings, LocalApi
 from .types import BotApplication, BotName, BotToken, TokenMap
 
 try:
-    __version__ = version("multibot-for-telegram")  # distribution name, with hyphens
+    __version__ = version("ptb-multibot")  # distribution name, with hyphens
 except PackageNotFoundError:  # running from source, not installed
     __version__ = "0+unknown"
 

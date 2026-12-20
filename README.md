@@ -6,16 +6,23 @@
 Run many Telegram bots from **one Python process**, and add more bots
 from chat with owner-only admin commands.
 
-Requires Python 3.12+ and `python-telegram-bot`. Nothing else.
+Requires Python 3.11+ and `python-telegram-bot`. Nothing else.
 
 
 ## Important Notes:
 `data/extra_tokens.json` -> Make sure to add this in gitignore as here it will try to keep the tokens in json format.
 
 
-## Plug it into a project
+## Plug it into a project ()
+1. If this is installing as Library:
+```
+pip install ptb-multibot
+# or
+uv add ptb-multibot
+```
 
-1. Copy this `multibot/` folder into your project (for example `app/multibot/`).
+<!-- 1. Copy this `multibot/` folder into your project (for example `app/multibot/`). -->
+
 2. Write one glue function that builds `CoreSettings`.
 3. Start the manager from `main.py`.
 
@@ -85,15 +92,23 @@ asyncio.run(run_all())
 
 
 ### Only main.py setup
+"Below is just a demo you need to careful about the private tokens."\
 ```python
 
 import asyncio
+import logging
 from pathlib import Path
 import signal
 
+
+from telegram.ext import CommandHandler, MessageHandler, filters
+
+
 from ptb_multibot import BotApplication, BotManager, CoreSettings, register_admin
 
+#
 
+logger = logging.getLogger(__name__)
 
 def register_all(app: BotApplication) -> None:
     # add your own handlers here, then the admin commands
