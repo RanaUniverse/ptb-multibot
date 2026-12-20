@@ -9,14 +9,20 @@ They only talk to BotManager, so they work in any project.
 Add them to a bot with one line: register_admin(app).
 """
 
+import logging
 import html
 from typing import cast
 
 from telegram import Update
+from telegram.error import TelegramError
 from telegram.ext import CommandHandler, ContextTypes, filters
 
 from .manager import BotManager
 from .types import BotApplication
+
+#
+logger = logging.getLogger(__name__)
+
 
 ADMIN_HELP = (
     "<b>Admin commands</b>\n\n"
@@ -94,14 +100,19 @@ async def clone_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     name, token = args[0].lower(), args[1]
 
-    # keep the token out of the chat history
+    deleted = False
     try:
-        # await message.delete()
-        await message.reply_text("You Can Now Delete This message to hide your Token")
-    except Exception:
-        pass
+        await message.delete()
+        deleted = True
+    except TelegramError:
+        logger.warning("Could not delete the /bot_clone message")
 
     result = await get_manager(context).clone(name, token)
+    if not deleted:
+        result += (
+            "\n⚠️ I could not delete your message. Delete it yourself, "
+            "and if this was a group, revoke the token in @BotFather."
+        )
     await context.bot.send_message(chat_id=chat.id, text=result)
 
 
@@ -110,7 +121,7 @@ def register_admin(app: BotApplication) -> None:
     Add the owner-only admin commands to one bot.
     """
     manager = cast(BotManager, app.bot_data["manager"])
-    owner = filters.User(manager.cfg.owner_id)
+    owner = filters.User(manager.cfg.owner_id) & filters.ChatType.PRIVATE
 
     app.add_handler(CommandHandler("admin", admin_help, filters=owner))
     app.add_handler(CommandHandler("bot_list", listbots, filters=owner))

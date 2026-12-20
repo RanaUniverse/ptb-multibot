@@ -1,5 +1,5 @@
 """
-multibot
+ptb_multibot -> One Python Many Bot
 
 Run many Telegram bots (python-telegram-bot) inside ONE Python process,
 and control them from chat with owner-only admin commands.

@@ -1,7 +1,7 @@
 <!-- app/multibot/README.md -->
 
 
-# multibot
+# ptb_multibot -> One Python Many Bot
 
 Run many Telegram bots from **one Python process**, and add more bots
 from chat with owner-only admin commands.
@@ -74,15 +74,12 @@ async def run_all() -> None:
     finally:
         await manager.stop_all(stop_reason)
 
-
-
 asyncio.run(run_all())
 ```
 
 
 ### Only main.py setup
 ```python
-
 
 import asyncio
 from pathlib import Path
