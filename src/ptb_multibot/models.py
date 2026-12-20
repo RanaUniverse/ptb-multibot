@@ -8,8 +8,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 
 from . import types
+
+#
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,3 +63,9 @@ class CoreSettings:
         default_factory=dict[types.BotName, types.BotToken]
     )
     options_for: Callable[[types.BotName], BotOptions] = _no_options
+
+    def __post_init__(self) -> None:
+        try:
+            ZoneInfo(self.timezone)
+        except ZoneInfoNotFoundError as exc:
+            raise ValueError(f"Unknown timezone: {self.timezone!r}") from exc
