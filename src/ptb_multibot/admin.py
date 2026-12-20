@@ -99,21 +99,23 @@ async def clone_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
 
     name, token = args[0].lower(), args[1]
+    manager = get_manager(context)
 
-    deleted = False
-    try:
-        await message.delete()
-        deleted = True
-    except TelegramError:
-        logger.warning("Could not delete the /bot_clone message")
+    note = ""
+    if manager.cfg.delete_token_message:
+        try:
+            await message.delete()
+        except TelegramError:
+            logger.warning("Could not delete the /bot_clone message")
+            note = (
+                "\n⚠️ I could not delete your message. Please delete it yourself. "
+                "If this was a group, revoke the token in @BotFather."
+            )
+    else:
+        note = "\n🔐 Auto-delete is off. Please delete your message that has the token."
 
-    result = await get_manager(context).clone(name, token)
-    if not deleted:
-        result += (
-            "\n⚠️ I could not delete your message. Delete it yourself, "
-            "and if this was a group, revoke the token in @BotFather."
-        )
-    await context.bot.send_message(chat_id=chat.id, text=result)
+    result = await manager.clone(name, token)
+    await context.bot.send_message(chat_id=chat.id, text=result + note)
 
 
 def register_admin(app: BotApplication) -> None:

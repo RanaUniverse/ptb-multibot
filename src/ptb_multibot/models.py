@@ -57,6 +57,7 @@ class CoreSettings:
     register: Callable[[types.BotApplication], None]
     owner_name: str = "owner"
     notify_enabled: bool = True
+    delete_token_message: bool = True
     timezone: str = "UTC"
     tokens_file: Path = Path("data/extra_tokens.json")
     env_tokens: Mapping[types.BotName, types.BotToken] = field(

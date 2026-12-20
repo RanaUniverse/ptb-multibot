@@ -34,6 +34,7 @@ def build_manager() -> BotManager:
             owner_id=123456789,                       # required
             register=register_all,                    # required
             owner_name="Rana Universe",
+            delete_token_message=False,
             timezone="Asia/Kolkata",
             tokens_file=Path("data/extra_tokens.json"),
             env_tokens={"main": "123:ABC..."},        # name -> token
@@ -106,6 +107,7 @@ def build_manager() -> BotManager:
             owner_id=1234567890,  # required
             register=register_all,  # required
             owner_name="Rana Universe",
+            delete_token_message=False,
             timezone="Asia/Kolkata",
             tokens_file=Path("data/extra_tokens.json"),
             env_tokens={
