@@ -23,11 +23,11 @@ class LocalApi:
 
     @property
     def base_url(self) -> str:
-        return f"{self.server_url.rstrip("/")}/bot"
+        return f"{self.server_url.rstrip('/')}/bot"
 
     @property
     def base_file_url(self) -> str:
-        return f"{self.server_url.rstrip("/")}/file/bot"
+        return f"{self.server_url.rstrip('/')}/file/bot"
 
 
 @dataclass(frozen=True, slots=True)
