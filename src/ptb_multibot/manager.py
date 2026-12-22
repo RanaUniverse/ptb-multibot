@@ -21,12 +21,16 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from telegram import BotCommand, BotCommandScopeChat, Update
-from telegram.constants import ParseMode
 from telegram.error import InvalidToken, NetworkError
-from telegram.ext import ApplicationBuilder, Defaults
+from telegram.ext import (
+    ApplicationBuilder,
+    Defaults,
+    PersistenceInput,
+    PicklePersistence,
+)
 
-from .models import CoreSettings
-from .types import BotApplication, BotName, BotToken, TokenMap
+from .models import CoreSettings, BotOptions
+from .types import BotApplication, BotName, BotToken, TokenMap, BotPersistence
 
 #
 logger = logging.getLogger(__name__)
@@ -74,6 +78,22 @@ class BotManager:
         tmp.replace(path)
 
     # build one bot
+    def _persistence_for(
+        self,
+        name: BotName,
+        opts: BotOptions,
+    ) -> BotPersistence | None:
+        if opts.persistence:
+            return opts.persistence
+        folder = self.cfg.persistence_dir
+        if folder is None:
+            return None
+        folder.mkdir(parents=True, exist_ok=True)
+        return PicklePersistence(
+            filepath=folder / f"{name}.pickle",
+            store_data=PersistenceInput(bot_data=False),
+            update_interval=self.cfg.persistence_interval,
+        )
 
     def _build(self, name: BotName, token: BotToken) -> BotApplication:
         """
@@ -86,6 +106,12 @@ class BotManager:
             .defaults(Defaults(parse_mode=self.cfg.parse_mode))
             .token(token)
         )
+
+        persistence = self._persistence_for(name, opts)
+        if persistence:
+            if persistence.store_data.bot_data:
+                raise ValueError("Set bot_data=False in persistence")
+            builder = builder.persistence(persistence)
 
         if opts.local_api:
             builder = (
@@ -135,18 +161,19 @@ class BotManager:
         """
         try:
             app = await self.add_bot(name, token)
-        except InvalidToken:
-            return "❌ Invalid token"
-        except NetworkError:
-            return "❌ Network error, try again"
-        except ValueError as exc:
-            return f"⚠️ {html.escape(str(exc))}"
-        except Exception as exc:  # never show str(exc): it can hold the token
+        except Exception as exc:
+            # full details in the terminal, token hidden
             logger.error(
                 "%s failed to start:\n%s",
                 name,
                 traceback.format_exc().replace(token, "<token>"),
             )
+            if isinstance(exc, InvalidToken):
+                return "❌ Invalid token"
+            if isinstance(exc, NetworkError):
+                return "❌ Network error, try again"
+            if isinstance(exc, ValueError):
+                return f"⚠️ {html.escape(str(exc))}"
             return f"❌ Failed: {type(exc).__name__}"
 
         logger.info("%s is live as @%s", name, app.bot.username)

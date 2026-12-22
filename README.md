@@ -190,3 +190,58 @@ Pass `options_for=options_for` to `CoreSettings`. Handlers read `extra` through 
 ## 🔗 Links
 
 - Source and issues: https://github.com/RanaUniverse/ptb-multibot
+
+
+## Persistence
+
+By default nothing is saved: `user_data`, `chat_data` and conversation
+steps are lost on restart. To keep them, set a folder:
+
+```python
+from pathlib import Path
+
+CoreSettings(
+    owner_id=123456789,
+    register=register_all,
+    persistence_dir=Path("data/persistence"),
+    persistence_interval=60,  # seconds between saves
+)
+```
+
+Each bot gets its own file, `<name>.pickle`. Data is saved on this
+interval and on a clean stop. A crash can lose the latest changes.
+
+A `ConversationHandler` with `persistent=True` needs persistence, and a
+`name`. Create the handler inside `register_all`, so bots don't share it.
+
+`bot_data` is **not** persisted, because the library uses it internally.
+
+Pickle files hold user data: keep them out of git, and only load files
+you trust.
+
+### Custom storage for one bot
+
+`options_for` overrides `persistence_dir`:
+
+```python
+from telegram.ext import PersistenceInput, PicklePersistence
+from ptb_multibot import BotOptions
+
+def options_for(name: str) -> BotOptions:
+    if name == "shop":
+        return BotOptions(
+            persistence=PicklePersistence(
+                filepath="shop.pickle",
+                store_data=PersistenceInput(bot_data=False),
+            )
+        )
+    return BotOptions()
+```
+
+Pass `options_for=options_for` to `CoreSettings`.
+
+## Parse mode
+
+Your bots' messages use HTML by default. Set `parse_mode=None` for plain
+text. The library's own admin messages always use HTML.
+

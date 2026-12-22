@@ -38,6 +38,7 @@ class BotOptions:
 
     local_api: LocalApi | None = None
     notify_chat_id: int | None = None
+    persistence: types.BotPersistence | None = None
     extra: Any = None
     # my project's own config; the core never reads it
 
@@ -59,12 +60,15 @@ class CoreSettings:
     notify_enabled: bool = True
     delete_token_message: bool = True
     timezone: str = "UTC"
+    persistence_dir: Path | None = None
+    persistence_interval: float = 60
     parse_mode: str | None = "HTML"
     tokens_file: Path = Path("data/extra_tokens.json")
     env_tokens: Mapping[types.BotName, types.BotToken] = field(
         default_factory=dict[types.BotName, types.BotToken]
     )
     options_for: Callable[[types.BotName], BotOptions] = _no_options
+
     def __post_init__(self) -> None:
         try:
             ZoneInfo(self.timezone)

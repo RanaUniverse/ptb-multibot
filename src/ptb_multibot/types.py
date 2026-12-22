@@ -6,7 +6,7 @@ The types of things need for this multibot will be here
 
 from typing import Any
 
-from telegram.ext import Application
+from telegram.ext import Application, BasePersistence
 
 #
 
@@ -22,3 +22,5 @@ type BotApplication = Application[
     Any,
     Any,
 ]
+
+type BotPersistence = BasePersistence[Any, Any, Any]
