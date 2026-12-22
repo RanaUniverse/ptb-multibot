@@ -83,7 +83,7 @@ class BotManager:
 
         builder = (
             ApplicationBuilder()
-            .defaults(Defaults(parse_mode=ParseMode.HTML))
+            .defaults(Defaults(parse_mode=self.cfg.parse_mode))
             .token(token)
         )
 

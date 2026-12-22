@@ -69,10 +69,11 @@ def register_all(app: BotApplication) -> None:
     """
     Called once for every bot, including cloned ones.
     """
-    register_admin(app)
     
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, echo))
+
+    register_admin(app)
 
 
 def build_manager() -> BotManager:
@@ -82,6 +83,7 @@ def build_manager() -> BotManager:
             register=register_all,
             owner_name="Rana Universe",
             timezone="Asia/Kolkata",
+            parse_mode="HTML",
             tokens_file=Path("data/extra_tokens.json"),
             env_tokens={"main": os.environ["BOT_TOKEN"]},  # name -> token
         )

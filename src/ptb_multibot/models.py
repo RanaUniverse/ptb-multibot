@@ -59,12 +59,12 @@ class CoreSettings:
     notify_enabled: bool = True
     delete_token_message: bool = True
     timezone: str = "UTC"
+    parse_mode: str | None = "HTML"
     tokens_file: Path = Path("data/extra_tokens.json")
     env_tokens: Mapping[types.BotName, types.BotToken] = field(
         default_factory=dict[types.BotName, types.BotToken]
     )
     options_for: Callable[[types.BotName], BotOptions] = _no_options
-
     def __post_init__(self) -> None:
         try:
             ZoneInfo(self.timezone)
