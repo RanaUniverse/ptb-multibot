@@ -1,146 +1,95 @@
-<!-- app/multibot/README.md -->
+# ptb-multibot 🤖 One Python, Many Bots
 
+Run many Telegram bots inside **one Python process**, and add more bots from chat with owner-only admin commands.
 
-# ptb_multibot -> One Python Many Bot
+- **Python 3.12+**
+- [`python-telegram-bot`](https://pypi.org/project/python-telegram-bot/) 22.x
+- Linux or macOS for the example below (it uses `loop.add_signal_handler`, which Windows does not support)
 
-Run many Telegram bots from **one Python process**, and add more bots
-from chat with owner-only admin commands.
+## 📦 Install
 
-Requires Python 3.11+ and `python-telegram-bot`. Nothing else.
-
-
-## Important Notes:
-`data/extra_tokens.json` -> Make sure to add this in gitignore as here it will try to keep the tokens in json format.
-
-
-## Plug it into a project ()
-1. If this is installing as Library:
-```
+```bash
 pip install ptb-multibot
 # or
 uv add ptb-multibot
 ```
 
-<!-- 1. Copy this `multibot/` folder into your project (for example `app/multibot/`). -->
+## 🚀 Quick start
 
-2. Write one glue function that builds `CoreSettings`.
-3. Start the manager from `main.py`.
+Create a bot with [@BotFather](https://t.me/BotFather), and find your numeric Telegram user ID. Put both in environment variables so they never enter your code or Git history:
 
-### Glue (`setup.py`)
-
-```python
-from pathlib import Path
-
-from app.multibot import BotManager, CoreSettings, register_admin
-
-
-def register_all(app) -> None:
-    # add your own handlers here, then the admin commands
-    # app.add_handler(...)
-    register_admin(app)
-
-
-def build_manager() -> BotManager:
-    return BotManager(
-        CoreSettings(
-            owner_id=123456789,                       # required
-            register=register_all,                    # required
-            owner_name="Rana Universe",
-            delete_token_message=False,
-            timezone="Asia/Kolkata",
-            tokens_file=Path("data/extra_tokens.json"),
-            env_tokens={"main": "123:ABC..."},        # name -> token
-        )
-    )
+```bash
+export OWNER_ID="your_numeric_id"
+export BOT_TOKEN="your_token_from_BotFather"
 ```
 
-### Entry point (`main.py`)
+`main.py`:
 
-```python
-import asyncio
-import signal
-
-from app.setup import build_manager
-
-
-async def run_all() -> None:
-    manager = build_manager()
-
-    stop = asyncio.Event()
-    stop_reason = "normal exit"
-
-    def request_stop(sig: signal.Signals) -> None:
-        nonlocal stop_reason
-        stop_reason = f"received {sig.name}"
-        stop.set()
-
-    loop = asyncio.get_running_loop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(sig, request_stop, sig)
-
-    try:
-        await manager.start_all()
-        if manager.running:
-            await stop.wait()
-        else:
-            logger.error("No bot could be started")
-    finally:
-        await manager.stop_all(stop_reason)
-
-asyncio.run(run_all())
-```
-
-
-### Only main.py setup
-"Below is just a demo you need to careful about the private tokens."\
 ```python
 
 import asyncio
 import logging
-from pathlib import Path
+import os
 import signal
+from pathlib import Path
 
 
-from telegram.ext import CommandHandler, MessageHandler, filters
+from telegram import Update
+from telegram.ext import CommandHandler, ContextTypes, MessageHandler, filters
 
 
 from ptb_multibot import BotApplication, BotManager, CoreSettings, register_admin
 
 #
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+# httpx logs request URLs at INFO, and Telegram URLs contain the bot token
+
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
 logger = logging.getLogger(__name__)
 
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if update.effective_message:
+        await update.effective_message.reply_text("Hello 👋")
+
+
+async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.effective_message
+    if message and message.text:
+        # parse_mode=None: user text must not be read as HTML
+        await message.reply_text(message.text, parse_mode=None)
+
+
 def register_all(app: BotApplication) -> None:
-    # add your own handlers here, then the admin commands
-    # app.add_handler(...)
-
-    app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("help", help_command))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, echo))
-
+    """
+    Called once for every bot, including cloned ones.
+    """
     register_admin(app)
+    
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, echo))
 
 
 def build_manager() -> BotManager:
     return BotManager(
         CoreSettings(
-            owner_id=1234567890,  # required
-            register=register_all,  # required
+            owner_id=int(os.environ["OWNER_ID"]),
+            register=register_all,
             owner_name="Rana Universe",
-            delete_token_message=False,
             timezone="Asia/Kolkata",
             tokens_file=Path("data/extra_tokens.json"),
-            env_tokens={
-                "normal_name": "PrivateToken"
-            },  # name -> token
+            env_tokens={"main": os.environ["BOT_TOKEN"]},  # name -> token
         )
     )
 
 
 async def run_all() -> None:
-    # i need to pass the bot tokens in this manager
     manager = build_manager()
-
     stop = asyncio.Event()
     stop_reason = "normal exit"
 
@@ -166,55 +115,76 @@ async def run_all() -> None:
 def main() -> None:
     asyncio.run(run_all())
 
-
 if __name__ == "__main__":
     main()
+
 ```
 
-
-
-
-
-## Admin commands (owner only)
+## 🛠️ Admin commands (owner only, private chat)
 
 | Command | What it does |
 | --- | --- |
-| `/admin` | show this list |
-| `/bot_list` | all bots, 🟢 running 🔴 stopped |
-| `/bot_start <name>` | start a saved bot |
-| `/bot_stop <name>` | stop a running bot |
-| `/bot_clone <name> <token>` | add a new bot, start it, save its token |
+| `/admin` | Show the command list |
+| `/bot_list` | All bots: 🟢 running, 🔴 stopped |
+| `/bot_start <name>` | Start a saved bot |
+| `/bot_stop <name>` | Stop a bot until restart or `/bot_start` |
+| `/bot_clone <name> <token>` | Add a new bot, start it, save its token |
 
-`/bot_clone` deletes your message so the token does not stay in the chat.
-The token is saved only if the bot really starts.
+Names may use `a-z`, `0-9` and `_` (up to 32 characters). Use the same rule for the names in `env_tokens`.
 
-## Rules of the folder
+If you stop every bot, you can no longer send commands. Restart the process to recover.
 
-- Never import anything from your project here. Everything comes in
-  through `CoreSettings`.
-- Use relative imports inside this folder.
-- Project-specific things (config files, handlers, logging) stay outside.
+## 🔐 Security
 
-## How "clone" works
+- `/bot_clone` tries to delete your message by default (`delete_token_message=True`). If it cannot, delete it yourself.
+- Cloned tokens are saved as **plain text** in `data/extra_tokens.json`, with owner-only file permissions (`600`).
+- Add this to `.gitignore`:
 
-One token is one bot identity, and Telegram allows only one poller per
-token. So "cloning" means: **a new token from BotFather running the same
-handlers**. The manager refuses a token that is already running under
-another name.
+```
+data/
+.env
+```
 
-Different behaviour per bot: pass `options_for=` to `CoreSettings`. It
-receives the bot name and returns `BotOptions(extra=...)`. Your handlers
-read it with `context.bot_data["cfg"]`.
+- If a token leaks, revoke it in @BotFather instantly.
 
-## CoreSettings fields
+## 🧬 How cloning works
+
+One token is one bot identity, and Telegram allows only one poller per token. So "cloning" means **a new token running the same handlers**. A bot that is already running under another name is refused. A token is saved only after the bot starts.
+
+## ⚙️ CoreSettings
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `owner_id` | required | Telegram user id allowed to use admin commands |
-| `register` | required | function that adds handlers to each new bot |
-| `owner_name` | `"owner"` | shown in startup notifications |
-| `notify_enabled` | `True` | send start/stop messages to the owner |
-| `timezone` | `"UTC"` | timezone for startup time |
-| `tokens_file` | `data/extra_tokens.json` | where cloned tokens are saved |
-| `env_tokens` | `{}` | tokens from env/config; they win over the file |
-| `options_for` | no options | per-bot `BotOptions` |
+| `owner_id` | required | Telegram user ID allowed to use admin commands |
+| `register` | required | Function that adds handlers to each bot |
+| `owner_name` | `"owner"` | Shown in the startup message |
+| `notify_enabled` | `True` | Send start/stop messages |
+| `delete_token_message` | `True` | Delete the `/bot_clone` message |
+| `timezone` | `"UTC"` | Timezone for the startup time |
+| `tokens_file` | `Path("data/extra_tokens.json")` | Where cloned tokens are saved |
+| `env_tokens` | `{}` | Tokens from env/config; these win over the file |
+| `options_for` | no options | Function: bot name → `BotOptions` |
+
+All messages use HTML parse mode by default, so escape user text with `html.escape()` (or pass `parse_mode=None`).
+
+## 🎛️ Per-bot options
+
+```python
+from ptb_multibot import BotOptions, LocalApi
+
+
+def options_for(name: str) -> BotOptions:
+    if name == "main":
+        return BotOptions(
+            local_api=LocalApi(server_url="http://127.0.0.1:8081"),
+            notify_chat_id=None,  # None means the owner's chat
+            extra={"greeting": "Hi"},
+        )
+    return BotOptions()
+```
+
+Pass `options_for=options_for` to `CoreSettings`. Handlers read `extra` through `context.bot_data["cfg"]`. `LocalApi` is only needed if you run your own [Bot API server](https://github.com/tdlib/telegram-bot-api).
+
+## 🔗 Links
+
+- Source and issues: https://github.com/RanaUniverse/ptb-multibot

@@ -1,27 +1,28 @@
 [project]
 name = "ptb-multibot"
-version = "0.1.1"
+version = "0.1.2"
 description = "Run many Telegram bots from one Python process"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 authors = [{ name = "Rana Universe", email = "RanaUniverse321@gmail.com" }]
 keywords = [
   "Rana Universe",
   "bot",
-  "ptb",
   "multibot",
+  "ptb",
   "ptb-multibot",
   "ptb_multibot",
+  "python-telegram-bot",
   "telegram",
   "telegram-bot",
-  "python-telegram-bot",
 ]
 classifiers = [
+  "Framework :: AsyncIO",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
-  "Framework :: AsyncIO",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Typing :: Typed",
 ]
 dependencies = [
@@ -30,8 +31,8 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/RanaUniverse/ptb-multibot"
-Repository = "https://github.com/RanaUniverse/ptb-multibot"
 Issues = "https://github.com/RanaUniverse/ptb-multibot/issues"
+Repository = "https://github.com/RanaUniverse/ptb-multibot"
 
 [dependency-groups]
 dev = [
