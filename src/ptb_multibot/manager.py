@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import re
+import traceback
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -141,6 +142,11 @@ class BotManager:
         except ValueError as exc:
             return f"⚠️ {html.escape(str(exc))}"
         except Exception as exc:  # never show str(exc): it can hold the token
+            logger.error(
+                "%s failed to start:\n%s",
+                name,
+                traceback.format_exc().replace(token, "<token>"),
+            )
             return f"❌ Failed: {type(exc).__name__}"
 
         logger.info("%s is live as @%s", name, app.bot.username)
