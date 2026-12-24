@@ -246,7 +246,6 @@ Pass `options_for=options_for` to `CoreSettings`.
 
 ## ⏱️ Timeouts
 
-Requires ptb-multibot 0.2.0 or newer.
 
 ```python
 from telegram.request import HTTPXRequest
