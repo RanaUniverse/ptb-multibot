@@ -63,6 +63,10 @@ class CoreSettings:
     persistence_dir: Path | None = None
     persistence_interval: float = 60
     parse_mode: str | None = "HTML"
+    # change the builder (timeouts, concurrency, proxy...) before build()
+    configure_builder: (
+        Callable[[types.BotName, types.BotBuilder], types.BotBuilder] | None
+    ) = None
     tokens_file: Path = Path("data/extra_tokens.json")
     env_tokens: Mapping[types.BotName, types.BotToken] = field(
         default_factory=dict[types.BotName, types.BotToken]

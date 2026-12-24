@@ -120,6 +120,9 @@ class BotManager:
                 .local_mode(opts.local_api.local_mode)
             )
 
+        if self.cfg.configure_builder:
+            builder = self.cfg.configure_builder(name, builder)
+
         app = builder.build()
         app.bot_data.update(name=name, options=opts, manager=self)
         app.bot_data["cfg"] = opts.extra

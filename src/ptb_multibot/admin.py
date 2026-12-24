@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 ADMIN_HELP = (
     "<b>Admin commands</b>\n\n"
+    "/start - Starting The Bot\n"
     "/bot_list - all bots, 🟢 running 🔴 stopped\n"
     "/bot_start &lt;name&gt; - start a saved bot\n"
     "/bot_stop &lt;name&gt; - stop a running bot until restart or /bot_start\n"

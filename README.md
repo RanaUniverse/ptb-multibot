@@ -240,6 +240,75 @@ def options_for(name: str) -> BotOptions:
 
 Pass `options_for=options_for` to `CoreSettings`.
 
+
+
+
+
+## ⏱️ Timeouts
+
+Requires ptb-multibot 0.2.0 or newer.
+
+```python
+from telegram.request import HTTPXRequest
+from ptb_multibot import BotBuilder, CoreSettings
+
+
+def configure_builder(name: str, builder: BotBuilder) -> BotBuilder:
+    request = HTTPXRequest(
+        connect_timeout=30,
+        read_timeout=30,
+        write_timeout=30,
+        pool_timeout=30,
+        media_write_timeout=300,
+    )
+    return builder.request(request)
+
+
+CoreSettings(
+    owner_id=123456789,
+    register=register_all,
+    configure_builder=configure_builder,  # no brackets
+)
+```
+
+All values are in seconds. Each is a maximum wait, not a delay.
+
+| Setting | Waiting for |
+| --- | --- |
+| `connect_timeout` | a connection to Telegram to open |
+| `write_timeout` | data to be sent |
+| `read_timeout` | Telegram's reply |
+| `pool_timeout` | a free connection |
+| `media_write_timeout` | file data to be sent (uploads) |
+
+The function runs for every bot, including cloned ones.
+These settings do not apply to `getUpdates`.
+
+To change a timeout for one call only:
+
+```python
+await message.reply_document(file, read_timeout=120)
+```
+
+To handle a timeout:
+
+```python
+from telegram.error import TimedOut
+
+try:
+    await message.reply_text("Hi")
+except TimedOut:
+    # the message may still have been delivered
+    logger.warning("Telegram did not answer in time")
+```
+
+
+
+
+
+
+
+
 ## Parse mode
 
 Your bots' messages use HTML by default. Set `parse_mode=None` for plain

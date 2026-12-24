@@ -17,7 +17,7 @@ from importlib.metadata import PackageNotFoundError, version
 from .admin import register_admin
 from .manager import BotManager
 from .models import BotOptions, CoreSettings, LocalApi
-from .types import BotApplication, BotName, BotToken, TokenMap
+from .types import BotApplication, BotName, BotToken, TokenMap, BotBuilder
 
 try:
     __version__ = version("ptb-multibot")  # distribution name, with hyphens
@@ -30,6 +30,7 @@ __all__ = [
     "BotName",
     "BotOptions",
     "BotToken",
+    "BotBuilder",
     "CoreSettings",
     "LocalApi",
     "TokenMap",
