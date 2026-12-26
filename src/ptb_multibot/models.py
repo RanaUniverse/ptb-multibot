@@ -33,7 +33,8 @@ class LocalApi:
 @dataclass(frozen=True, slots=True)
 class BotOptions:
     """
-    What the core need to know about one bot
+    What the core need to know about one bot.
+    If notify_chat_id -> None: -> Send Startup & ShutDown to Admin Account
     """
 
     local_api: LocalApi | None = None

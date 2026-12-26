@@ -179,7 +179,9 @@ def options_for(name: str) -> BotOptions:
     if name == "main":
         return BotOptions(
             local_api=LocalApi(server_url="http://127.0.0.1:8081"),
-            notify_chat_id=None,  # None means the owner's chat
+            notify_chat_id=None,  
+            # None means the owner's chat, This id indicates where startup,
+            # shutdown noticaiton will send from the bot
             extra={"greeting": "Hi"},
         )
     return BotOptions()
