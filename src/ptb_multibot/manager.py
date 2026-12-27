@@ -20,6 +20,8 @@ import traceback
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from telegram.constants import ParseMode
+
 from telegram import BotCommand, BotCommandScopeChat, Update
 from telegram.error import InvalidToken, NetworkError
 from telegram.ext import (
@@ -255,7 +257,11 @@ class BotManager:
             return
         chat_id = app.bot_data["options"].notify_chat_id or self.cfg.owner_id
         try:
-            await app.bot.send_message(chat_id=chat_id, text=text)
+            await app.bot.send_message(
+                chat_id=chat_id,
+                text=text,
+                parse_mode=ParseMode.HTML,
+            )
         except NetworkError as exc:  # TimedOut is a subclass of NetworkError
             logger.warning(
                 "Notification failed for @%s: %s", app.bot.username, type(exc).__name__

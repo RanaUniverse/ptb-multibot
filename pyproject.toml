@@ -49,3 +49,8 @@ build-backend = "uv_build"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff.lint]
+ignore = [
+  "PLR2044",  # Allow empty comment lines (#)
+]

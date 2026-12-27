@@ -14,6 +14,7 @@ import html
 from typing import cast
 
 from telegram import Update
+from telegram.constants import ParseMode
 from telegram.error import TelegramError
 from telegram.ext import CommandHandler, ContextTypes, filters
 
@@ -36,13 +37,19 @@ ADMIN_HELP = (
 
 
 def get_manager(context: ContextTypes.DEFAULT_TYPE) -> BotManager:
-    return cast(BotManager, context.bot_data["manager"])
+    return cast(
+        BotManager,
+        context.bot_data["manager"],
+    )
 
 
 async def admin_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.effective_message
     if message:
-        await message.reply_text(ADMIN_HELP)
+        await message.reply_text(
+            ADMIN_HELP,
+            parse_mode=ParseMode.HTML,
+        )
 
 
 async def listbots(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -50,7 +57,10 @@ async def listbots(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not message:
         return
     lines = get_manager(context).status_lines()
-    await message.reply_text("\n".join(lines) or "No bots")
+    await message.reply_text(
+        "\n".join(lines) or "No bots",
+        parse_mode=ParseMode.HTML,
+    )
 
 
 async def startbot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -58,16 +68,25 @@ async def startbot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not message:
         return
     if not context.args:
-        await message.reply_text("Usage: /bot_start name")
+        await message.reply_text(
+            "Usage: /bot_start name",
+            parse_mode=ParseMode.HTML,
+        )
         return
 
     manager = get_manager(context)
     name = context.args[0].lower()
     token = manager.all_tokens().get(name)
     if not token:
-        await message.reply_text(f"Unknown name: {html.escape(name)}")
+        await message.reply_text(
+            f"Unknown name: {html.escape(name)}",
+            parse_mode=ParseMode.HTML,
+        )
         return
-    await message.reply_text(await manager.try_start(name, token))
+    await message.reply_text(
+        await manager.try_start(name, token),
+        parse_mode=ParseMode.HTML,
+    )
 
 
 async def stopbot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -75,17 +94,26 @@ async def stopbot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not message:
         return
     if not context.args:
-        await message.reply_text("Usage: /bot_stop name")
+        await message.reply_text(
+            "Usage: /bot_stop name",
+            parse_mode=ParseMode.HTML,
+        )
         return
 
     manager = get_manager(context)
     name = context.args[0].lower()
     if name not in manager.running:
-        await message.reply_text(f"Not running: {html.escape(name)}")
+        await message.reply_text(
+            f"Not running: {html.escape(name)}",
+            parse_mode=ParseMode.HTML,
+        )
         return
 
     # reply first: this handler may be running inside the bot being stopped
-    await message.reply_text(f"Stopping {html.escape(name)} ...")
+    await message.reply_text(
+        f"Stopping {html.escape(name)} ...",
+        parse_mode=ParseMode.HTML,
+    )
     await manager.stop_bot(name, "stopped by owner command")
 
 
@@ -96,7 +124,10 @@ async def clone_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     args = context.args or []
     if len(args) != 2:
-        await message.reply_text(html.escape("Usage: /bot_clone <name> <token>"))
+        await message.reply_text(
+            html.escape("Usage: /bot_clone <name> <token>"),
+            parse_mode=ParseMode.HTML,
+        )
         return
 
     name, token = args[0].lower(), args[1]
@@ -116,7 +147,11 @@ async def clone_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         note = "\n🔐 Auto-delete is off. Please delete your message that has the token."
 
     result = await manager.clone(name, token)
-    await context.bot.send_message(chat_id=chat.id, text=result + note)
+    await context.bot.send_message(
+        chat_id=chat.id,
+        text=result + note,
+        parse_mode=ParseMode.HTML,
+    )
 
 
 def register_admin(app: BotApplication) -> None:
