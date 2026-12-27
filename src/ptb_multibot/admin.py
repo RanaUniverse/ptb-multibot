@@ -159,8 +159,11 @@ def register_admin(app: BotApplication) -> None:
     Add the owner-only admin commands to one bot.
     """
     manager = cast(BotManager, app.bot_data["manager"])
-    owner = filters.User(manager.cfg.owner_id) & filters.ChatType.PRIVATE
-
+    owner = (
+        filters.User(manager.cfg.owner_id)
+        & filters.ChatType.PRIVATE
+        & filters.UpdateType.MESSAGE
+    )
     app.add_handler(CommandHandler("admin", admin_help, filters=owner))
     app.add_handler(CommandHandler("bot_list", listbots, filters=owner))
     app.add_handler(CommandHandler("bot_start", startbot, filters=owner))
