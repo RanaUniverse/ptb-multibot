@@ -1,6 +1,6 @@
 [project]
 name = "ptb-multibot"
-version = "0.1.5"
+version = "0.1.6"
 description = "Run many Telegram bots from one Python process"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -53,4 +53,5 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.ruff.lint]
 ignore = [
   "PLR2044",  # Allow empty comment lines (#)
+  "BLE001"
 ]
