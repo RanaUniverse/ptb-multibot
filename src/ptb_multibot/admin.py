@@ -9,8 +9,8 @@ They only talk to BotManager, so they work in any project.
 Add them to a bot with one line: register_admin(app).
 """
 
-import logging
 import html
+import logging
 from typing import cast
 
 from telegram import Update

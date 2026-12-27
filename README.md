@@ -26,7 +26,6 @@ export BOT_TOKEN="your_token_from_BotFather"
 `main.py`:
 
 ```python
-
 import asyncio
 import logging
 import os
@@ -69,7 +68,7 @@ def register_all(app: BotApplication) -> None:
     """
     Called once for every bot, including cloned ones.
     """
-    
+
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, echo))
 
@@ -117,9 +116,9 @@ async def run_all() -> None:
 def main() -> None:
     asyncio.run(run_all())
 
+
 if __name__ == "__main__":
     main()
-
 ```
 
 ## 🛠️ Admin commands (owner only, private chat)
@@ -179,7 +178,7 @@ def options_for(name: str) -> BotOptions:
     if name == "main":
         return BotOptions(
             local_api=LocalApi(server_url="http://127.0.0.1:8081"),
-            notify_chat_id=None,  
+            notify_chat_id=None,
             # None means the owner's chat, This id indicates where startup,
             # shutdown noticaiton will send from the bot
             extra={"greeting": "Hi"},
@@ -228,6 +227,7 @@ you trust.
 ```python
 from telegram.ext import PersistenceInput, PicklePersistence
 from ptb_multibot import BotOptions
+
 
 def options_for(name: str) -> BotOptions:
     if name == "shop":
