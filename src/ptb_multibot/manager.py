@@ -311,7 +311,9 @@ class BotManager:
             return "This token is already saved under another name"
 
         result = await self.try_start(name, token)
-        if name in self.running:  # save only tokens that really work
+        app = self.running.get(name)
+        if app and app.bot.token == token:
+            # save only the token that is really running
             self.save_token(name, token)
         return result
 
