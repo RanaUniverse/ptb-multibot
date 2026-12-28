@@ -36,7 +36,7 @@ from .types import BotApplication, BotName, BotPersistence, BotToken, TokenMap
 #
 logger = logging.getLogger(__name__)
 
-NAME_RE = re.compile(r"[a-z0-9_]{1,32}")
+NAME_RE = re.compile(r"[a-z0-9_]{1,64}")
 
 
 class BotManager:
@@ -304,7 +304,7 @@ class BotManager:
 
         known = self.all_tokens()
         if not self.is_valid_name(name):
-            return "Name: only a-z, 0-9 and _, up to 32 characters"
+            return "Name: only a-z, 0-9 and _, up to 64 characters"
         if name in known:
             return f"The name {html.escape(name)} is already used"
         if token in known.values():
